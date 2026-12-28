@@ -26,6 +26,24 @@ def page(folder,title,body,desc=tag,credit=author):
 <title>{esc(title)}</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{canonical}"><link rel="icon" href="{p}assets/sfn.png"><link rel="alternate" type="application/rss+xml" href="{p}feed.xml"><link rel="stylesheet" href="{p}assets/style.css">
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{canonical}"><meta property="og:image" content="{base}assets/sfn.png"><meta property="og:type" content="{'article' if folder[:1].isdigit() else 'website'}"></head>
 <body><nav><a class="logo" href="{p}index.html"><img src="{p}assets/sfn.png" alt="SFN"><span>{name if folder else author}</span></a><div class="links">{nav}</div></nav><main>{body}</main><footer><span>© 2026 {esc(credit)}</span><div class="links"><a href="{p}archive/index.html">All notes</a><a href="{p}feed.xml">RSS</a></div></footer></body></html>''')
+def discussion(number):
+ # Keep a single thread across title changes and both forms of the note URL.
+ return f'''<section class="discussion" aria-labelledby="discussion-title">
+<h2 id="discussion-title">Discussion</h2>
+<p>Have you encountered something similar in your own work? What happened? I’d be particularly interested in experiences that challenge the interpretation offered here.</p>
+<p class="sign-in">Sign in with GitHub to comment. Comments are public.</p>
+<noscript>Enable JavaScript to read comments here or visit <a href="https://github.com/software-field-notes/software-field-notes.github.io/discussions">GitHub Discussions</a>.</noscript>
+<script src="https://giscus.app/client.js"
+ data-repo="software-field-notes/software-field-notes.github.io"
+ data-repo-id="R_kgDOWet_AQ"
+ data-category="Announcements"
+ data-category-id="DIC_kwDOWet_Ac4DOmJO"
+ data-mapping="specific" data-term="Field Note {number}" data-strict="1"
+ data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top"
+ data-theme="light" data-lang="en" data-loading="lazy"
+ crossorigin="anonymous" async></script>
+</section>'''
+
 def blocks(text):
  # A blank line inside a fenced example belongs to the example.
  for i,part in enumerate(text.split('```')):
@@ -71,7 +89,7 @@ for file in sorted(Path('_notes').glob('[0-9][0-9][0-9].md')):
  <p>{esc(excerpt)}</p></div>''')
  rows=f'<a class="row" href="../{n}/index.html"><span class="k">{n}</span><strong>{esc(title)}</strong><span>{label} ↗</span></a>'+rows
  items=f'<item><title>{esc(title)}</title><link>{url}</link><guid>{url}</guid><pubDate>{email.utils.format_datetime(d)}</pubDate><description>{esc(lead)}</description></item>'+items
- page(n+'/',title,f'<article><div class="k">Field Note {n} &nbsp; / &nbsp; {label}</div><h1>{esc(title)}</h1><div class="by">{byline}</div><p class="intro">{esc(lead)}</p>'+''.join(blocks('\n\n'.join(content)))+f'<p class="ref">Suggested citation<br>{esc(writer)}. “{esc(title)}” <i>{name}</i>, {n}, {label}. <a href="{url}">{url}</a></p></article>',lead,writer)
+ page(n+'/',title,f'<article><div class="k">Field Note {n} &nbsp; / &nbsp; {label}</div><h1>{esc(title)}</h1><div class="by">{byline}</div><p class="intro">{esc(lead)}</p>'+''.join(blocks('\n\n'.join(content)))+f'<p class="ref">Suggested citation<br>{esc(writer)}. “{esc(title)}” <i>{name}</i>, {n}, {label}. <a href="{url}">{url}</a></p></article>{discussion(n)}',lead,writer)
 previous=''
 if len(teasers)>1:
  previous='<section class="previous" aria-labelledby="previous-title"><h2 class="k" id="previous-title">Previous field notes</h2>'+''.join(teasers[-2::-1])+'</section>'
