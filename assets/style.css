@@ -7,3 +7,12 @@ article video{display:block;width:100%;height:auto;background:#0d1e30}
 video+figcaption{padding-top:10px}figcaption details{margin-top:8px}figcaption summary{cursor:pointer;color:var(--g)}
 article pre{padding:1.2em;background:#eef1eb;overflow:auto;font:16px/1.65 monospace;border-left:3px solid var(--g)}
 article li{margin-bottom:.55em}article hr{border:0;border-top:1px solid var(--line);margin-top:36px}article hr+p{font:15px/1.6 -apple-system,Arial,sans-serif;color:#465c59}
+
+.previous{border-top:2px solid var(--g);padding-top:24px}
+.previous h2{margin:0 0 12px}
+.teaser{padding:24px 0}
+.teaser+.teaser{border-top:1px solid var(--line)}
+.teaser h3{font:normal clamp(28px,3vw,42px)/1.12 Georgia,serif;letter-spacing:-.035em;margin:.32em 0;max-width:48ch}
+.teaser a{text-decoration:none}
+.teaser a:hover,.teaser a:focus-visible{text-decoration:underline}
+.teaser p{font:clamp(18px,1.5vw,20px)/1.46 Georgia,serif;color:#425657;max-width:72ch;margin:0}

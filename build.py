@@ -51,6 +51,7 @@ def block(s):
  s=re.sub(r'\*([^*]+)\*',r'<em>\1</em>',s)
  return f'<{el}>{s}</{el}>'
 rows=items=''
+teasers=[]
 for file in sorted(Path('_notes').glob('[0-9][0-9][0-9].md')):
  n=file.stem
  title,date,lead,*content=file.read_text().strip().split('\n\n')
@@ -63,10 +64,18 @@ for file in sorted(Path('_notes').glob('[0-9][0-9][0-9].md')):
  d=datetime.datetime.fromisoformat(date).replace(tzinfo=datetime.timezone.utc)
  label=d.strftime('%d %B %Y')
  url=base+n+'/'
+ excerpt=lead if len(lead)<=190 else lead[:190].rsplit(' ',1)[0].rstrip('.,:;')+'…'
+ teasers.append(f'''<div class="teaser">
+ <div class="k">Field Note {n} &nbsp; / &nbsp; {label}</div>
+ <h3><a href="{n}/index.html">{esc(title)}</a></h3>
+ <p>{esc(excerpt)}</p></div>''')
  rows=f'<a class="row" href="../{n}/index.html"><span class="k">{n}</span><strong>{esc(title)}</strong><span>{label} ↗</span></a>'+rows
  items=f'<item><title>{esc(title)}</title><link>{url}</link><guid>{url}</guid><pubDate>{email.utils.format_datetime(d)}</pubDate><description>{esc(lead)}</description></item>'+items
  page(n+'/',title,f'<article><div class="k">Field Note {n} &nbsp; / &nbsp; {label}</div><h1>{esc(title)}</h1><div class="by">{byline}</div><p class="intro">{esc(lead)}</p>'+''.join(blocks('\n\n'.join(content)))+f'<p class="ref">Suggested citation<br>{esc(writer)}. “{esc(title)}” <i>{name}</i>, {n}, {label}. <a href="{url}">{url}</a></p></article>',lead,writer)
-page('',name,f'<header><h1>{name}</h1><p>{tag}</p></header><section class="hero"><div><div class="k">Field Note {n} &nbsp; / &nbsp; {label}</div><h2><a href="{n}/index.html">{esc(title)}</a></h2><p>{esc(lead)}</p><a class="go" href="{n}/index.html">Read the field note &nbsp; →</a></div><a href="{n}/index.html" aria-label="Open the latest note"><img src="assets/lines.svg" alt=""></a></section>')
+previous=''
+if len(teasers)>1:
+ previous='<section class="previous" aria-labelledby="previous-title"><h2 class="k" id="previous-title">Previous field notes</h2>'+''.join(teasers[-2::-1])+'</section>'
+page('',name,f'<header><h1>{name}</h1><p>{tag}</p></header><section class="hero"><div><div class="k">Field Note {n} &nbsp; / &nbsp; {label}</div><h2><a href="{n}/index.html">{esc(title)}</a></h2><p>{esc(lead)}</p><a class="go" href="{n}/index.html">Read the field note &nbsp; →</a></div><a href="{n}/index.html" aria-label="Open the latest note"><img src="assets/lines.svg" alt=""></a></section>{previous}')
 page('archive/','Archive · SFN','<header><h1>Archive</h1></header>'+rows)
 page('about/','About · SFN',f'''<article><div class="k">About the series</div><h1>{name}</h1><p class="intro">{tag}</p><p>I’m Alfonso Pierantonio. I work on software modelling at the University of L’Aquila. I started these notes to keep track of the moments when working with AI agents made me reconsider something I thought I understood about software.</p><p>My starting point is <a href="https://jjodel.io">Jjodel</a>, a web-based modelling environment. I write about decisions that arose in its development, the traces they left and the questions I still have about them.</p><p>These are personal essays. I try to distinguish what I remember, what the project records show and what would require a separate study.</p><p><a href="../archive/index.html">Browse the notes →</a></p><p><a href="../contribute/index.html">Propose a field note →</a></p></article>''')
 page('contribute/','Contribute · SFN','''<article>
