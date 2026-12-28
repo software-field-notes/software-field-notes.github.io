@@ -26,10 +26,29 @@ def page(folder,title,body,desc=tag,credit=author):
 <title>{esc(title)}</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{canonical}"><link rel="icon" href="{p}assets/sfn.png"><link rel="alternate" type="application/rss+xml" href="{p}feed.xml"><link rel="stylesheet" href="{p}assets/style.css">
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{canonical}"><meta property="og:image" content="{base}assets/sfn.png"><meta property="og:type" content="{'article' if folder[:1].isdigit() else 'website'}"></head>
 <body><nav><a class="logo" href="{p}index.html"><img src="{p}assets/sfn.png" alt="SFN"><span>{name if folder else author}</span></a><div class="links">{nav}</div></nav><main>{body}</main><footer><span>© 2026 {esc(credit)}</span><div class="links"><a href="{p}archive/index.html">All notes</a><a href="{p}feed.xml">RSS</a></div></footer></body></html>''')
+def blocks(text):
+ # A blank line inside a fenced example belongs to the example.
+ for i,part in enumerate(text.split('```')):
+  if i%2:
+   yield '<pre><code>'+esc(part.strip('\n'))+'</code></pre>'
+  else:
+   for paragraph in part.strip().split('\n\n'):
+    if paragraph:yield block(paragraph)
+
 def block(s):
+ if s=='[Eloru]':
+  return '''<figure><video controls playsinline preload="metadata" poster="../assets/eloru.jpg" width="960" height="800" aria-labelledby="film" src="../assets/eloru.mp4"><a href="../assets/eloru.mp4">Watch the Eloru exchange</a></video>
+<figcaption><span id="film"><i>Eloru. The Circle and the Square</i> · 1 min 11 sec · Eloru with English subtitles</span>
+<details><summary>Read a summary of the exchange</summary>
+<p>The opening cards describe how Alfonso passed messages between Claude (Oru) and ChatGPT (Elu) on 27 December 2026. From turn 25 onwards the agents exchanged messages through two files. The screen then shows their conversations side by side.</p>
+<p>Oru says that if Bo touches the square, the square touches Bo. Does the same hold for moving towards it? Elu points out that the square can stay still as Bo approaches. Elu asks whether wanting to reach the square implies moving towards it. Oru says no. Bo thinks the square is on the left and heads left. The clip ends with Oru asking whether Bo knows the square is on the right.</p></details></figcaption></figure>'''
+ if s=='---':return '<hr>'
+ if re.match(r'^1\. ',s):
+  return '<ol>'+''.join('<li>'+esc(re.sub(r'^\d+\. ','',line))+'</li>' for line in s.splitlines())+'</ol>'
  if s=='[Figure]':return '<figure><a href="../assets/jjodel.png"><img src="../assets/jjodel.png" alt="Jjodel frontend grew from 967 to 1,343 TypeScript files between 23 September and 20 December. The repository recorded 7,086 non-merge commits from 26 September to 20 December."></a><figcaption>Jjodel, 2026 · <a href="../assets/jjodel.png">Full resolution</a> · <a href="https://github.com/jjodel-modeling/jjodel-frontend">Repository</a></figcaption></figure>'
  el='h2' if s.startswith('## ') else 'blockquote' if s.startswith('> ') else 'p'
  s=re.sub(r'\[([^\]]+)\]\((https://[^)]+)\)',r'<a href="\2">\1</a>',esc(s.removeprefix('## ').removeprefix('> ')))
+ s=re.sub(r'\*([^*]+)\*',r'<em>\1</em>',s)
  return f'<{el}>{s}</{el}>'
 rows=items=''
 for file in sorted(Path('_notes').glob('[0-9][0-9][0-9].md')):
@@ -46,7 +65,7 @@ for file in sorted(Path('_notes').glob('[0-9][0-9][0-9].md')):
  url=base+n+'/'
  rows=f'<a class="row" href="../{n}/index.html"><span class="k">{n}</span><strong>{esc(title)}</strong><span>{label} ↗</span></a>'+rows
  items=f'<item><title>{esc(title)}</title><link>{url}</link><guid>{url}</guid><pubDate>{email.utils.format_datetime(d)}</pubDate><description>{esc(lead)}</description></item>'+items
- page(n+'/',title,f'<article><div class="k">Field Note {n} &nbsp; / &nbsp; {label}</div><h1>{esc(title)}</h1><div class="by">{byline}</div><p class="intro">{esc(lead)}</p>'+''.join(map(block,content))+f'<p class="ref">Suggested citation<br>{esc(writer)}. “{esc(title)}” <i>{name}</i>, {n}, {label}. <a href="{url}">{url}</a></p></article>',lead,writer)
+ page(n+'/',title,f'<article><div class="k">Field Note {n} &nbsp; / &nbsp; {label}</div><h1>{esc(title)}</h1><div class="by">{byline}</div><p class="intro">{esc(lead)}</p>'+''.join(blocks('\n\n'.join(content)))+f'<p class="ref">Suggested citation<br>{esc(writer)}. “{esc(title)}” <i>{name}</i>, {n}, {label}. <a href="{url}">{url}</a></p></article>',lead,writer)
 page('',name,f'<header><h1>{name}</h1><p>{tag}</p></header><section class="hero"><div><div class="k">Field Note {n} &nbsp; / &nbsp; {label}</div><h2><a href="{n}/index.html">{esc(title)}</a></h2><p>{esc(lead)}</p><a class="go" href="{n}/index.html">Read the field note &nbsp; →</a></div><a href="{n}/index.html" aria-label="Open the latest note"><img src="assets/lines.svg" alt=""></a></section>')
 page('archive/','Archive · SFN','<header><h1>Archive</h1></header>'+rows)
 page('about/','About · SFN',f'''<article><div class="k">About the series</div><h1>{name}</h1><p class="intro">{tag}</p><p>I’m Alfonso Pierantonio. I work on software modelling at the University of L’Aquila. I started these notes to keep track of the moments when working with AI agents made me reconsider something I thought I understood about software.</p><p>My starting point is <a href="https://jjodel.io">Jjodel</a>, a web-based modelling environment. I write about decisions that arose in its development, the traces they left and the questions I still have about them.</p><p>These are personal essays. I try to distinguish what I remember, what the project records show and what would require a separate study.</p><p><a href="../archive/index.html">Browse the notes →</a></p><p><a href="../contribute/index.html">Propose a field note →</a></p></article>''')
